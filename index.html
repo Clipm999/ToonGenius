@@ -1,106 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#6c4cff">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ToonGenius — Imagine it. Create it. Animate it.</title>
 <style>
-:root{--ink:#262044;--purple:#6c4cff;--pink:#ff5ca8;--yellow:#ffd84d;--blue:#55c7ff;--mint:#66e0bd;--paper:#fffdf8}
-*{box-sizing:border-box}body{margin:0;background:#fff9f1;color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
-header{background:linear-gradient(115deg,#6c4cff,#a14bdf 58%,#ff65a8);color:white;padding:18px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5;box-shadow:0 5px 18px #39207822}
-.brand{font-weight:1000;font-size:25px;letter-spacing:-1px}.brand span{color:#ffe56b}.tag{font-size:12px;opacity:.9}
-nav{display:flex;gap:8px;flex-wrap:wrap}nav button{border:1px solid #ffffff66;background:#ffffff18;color:white;border-radius:20px;padding:9px 13px;font-weight:800;cursor:pointer}
-main{max-width:1120px;margin:auto;padding:26px 18px 60px}
-.hero{background:linear-gradient(120deg,#e7ddff,#ffe0ef 58%,#fff0bd);border-radius:30px;padding:30px;display:grid;grid-template-columns:1.4fr .8fr;gap:20px;align-items:center;overflow:hidden;box-shadow:0 12px 30px #6c4cff12}
-.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.02;margin:0 0 12px;letter-spacing:-2px}.hero p{font-size:17px;line-height:1.55;max-width:620px}.hero-art{font-size:clamp(90px,16vw,160px);text-align:center;filter:drop-shadow(0 10px 5px #6c4cff22)}
-.pill{display:inline-block;background:white;border-radius:30px;padding:7px 13px;font-weight:900;font-size:12px;color:#6c4cff;margin-bottom:12px}
-.btn{border:0;border-radius:16px;padding:13px 18px;font-weight:900;font-size:15px;cursor:pointer;background:var(--purple);color:white;box-shadow:0 5px 0 #4c32bb;transition:.15s}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #4c32bb}.btn.secondary{background:#fff;color:var(--purple);box-shadow:0 4px 0 #d8ceff}.btn.pink{background:var(--pink);box-shadow:0 4px 0 #d83c86}
-.section{margin-top:28px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.section h2{font-size:25px;margin:0}.muted{color:#746d8d;font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.style-card{background:white;border:3px solid transparent;border-radius:22px;padding:18px;text-align:left;cursor:pointer;box-shadow:0 7px 20px #35205c0d}.style-card.selected{border-color:var(--purple);background:#f5f1ff}.style-card .emoji{font-size:42px}.style-card h3{margin:8px 0 4px}.style-card p{margin:0;color:#766f8d;font-size:13px;line-height:1.4}
-.panel{background:white;border-radius:24px;padding:22px;box-shadow:0 8px 26px #35205c0d}
-label{display:block;font-weight:900;margin:13px 0 7px}input,textarea,select{width:100%;border:2px solid #e9e3f6;border-radius:14px;padding:13px;font:inherit;color:var(--ink);background:#fff}textarea{min-height:105px;resize:vertical}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hint{font-size:12px;color:#817995;margin-top:6px}
-.character-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-.character{background:linear-gradient(145deg,#f0eaff,#fff0f7);border-radius:20px;padding:16px;position:relative;min-height:145px}.character .avatar{font-size:42px}.character h3{margin:5px 0}.character p{margin:0;font-size:13px;color:#706984}.delete{position:absolute;right:10px;top:10px;border:0;background:#fff;border-radius:10px;padding:6px 9px;cursor:pointer}
-.empty{padding:24px;text-align:center;border:2px dashed #d9cffa;border-radius:18px;color:#817995}
-.notice{background:#fff7d6;border:1px solid #f2df8b;padding:13px 15px;border-radius:14px;font-size:13px;line-height:1.45;margin-top:15px}
-.project{padding:14px;border:1px solid #eee8f7;border-radius:15px;margin:9px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.project small{display:block;color:#817995;margin-top:4px}
-footer{text-align:center;color:#827b91;font-size:12px;padding:25px}
-.hidden{display:none!important}
-@media(max-width:720px){header{align-items:flex-start;flex-direction:column}.hero{grid-template-columns:1fr;padding:23px}.hero-art{display:none}.cards{grid-template-columns:1fr}.row{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}}
-</style>
-</head>
+:root{--ink:#25224a;--purple:#7157e8;--pink:#ff6cae;--yellow:#ffd65c;--mint:#65dfc0;--paper:#fffdf8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:linear-gradient(135deg,#f4efff,#fff4f8 52%,#effff9);min-height:100vh}
+header{padding:22px max(5vw,18px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap} .brand{font-weight:950;font-size:1.5rem;letter-spacing:-1px}.brand span{color:var(--purple)}nav{display:flex;gap:10px;flex-wrap:wrap}button,.btn{border:0;border-radius:14px;padding:12px 17px;font-weight:800;cursor:pointer;background:var(--purple);color:white}button.secondary{background:white;color:var(--ink);border:1px solid #e5defa}button:disabled{opacity:.55;cursor:wait}
+main{max-width:1100px;margin:auto;padding:16px 20px 70px}.hero{text-align:center;padding:35px 15px 28px}.badge{display:inline-block;background:#fff;border:1px solid #e8ddff;padding:7px 13px;border-radius:99px;font-weight:800;color:var(--purple);font-size:.85rem}.hero h1{font-size:clamp(2.3rem,7vw,4.5rem);line-height:1.02;letter-spacing:-3px;margin:18px 0 12px}.hero h1 span{color:var(--purple)}.hero p{font-size:1.1rem;max-width:650px;margin:0 auto;color:#625d7d}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:rgba(255,255,255,.92);border:1px solid #ece6fa;border-radius:23px;padding:22px;box-shadow:0 12px 35px #51408b0d}.card h2{margin:0 0 14px;font-size:1.25rem}label{display:block;font-weight:800;font-size:.9rem;margin:13px 0 6px}input,textarea,select{width:100%;padding:13px 14px;border:1px solid #ded8ed;border-radius:13px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:110px;resize:vertical}.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.style{border:2px solid #eee8fa;background:#fff;color:var(--ink);padding:13px 8px;border-radius:15px;text-align:center}.style.active{border-color:var(--purple);background:#f4f0ff}.style b{display:block;font-size:1.5rem}.small{font-size:.83rem;color:#706b86}.wide{width:100%;margin-top:17px;padding:15px}.status{margin-top:12px;font-weight:700;min-height:24px}.result{margin-top:20px;display:none}.scene{padding:14px 0;border-top:1px solid #eee8fa}.scene h3{margin:0 0 6px}.pill{display:inline-block;background:#f2efff;color:#6349d6;border-radius:99px;padding:4px 9px;font-size:.75rem;font-weight:800;margin-bottom:8px}.saved-list{display:grid;gap:10px}.saved-item{padding:12px;background:#faf8ff;border-radius:13px}.saved-item button{padding:7px 10px;font-size:.8rem}.footer{text-align:center;color:#77718d;font-size:.82rem;margin-top:28px}.notice{background:#fff8df;border:1px solid #ffe7a0;border-radius:14px;padding:12px;font-size:.88rem;margin-top:15px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.styles{grid-template-columns:1fr}.hero h1{letter-spacing:-1.5px}}
+</style></head>
 <body>
-<header>
- <div><div class="brand">🌟 Toon<span>Genius</span></div><div class="tag">Imagine it. Create it. Animate it.</div></div>
- <nav><button onclick="go('creator')">Create a cartoon</button><button onclick="go('characters')">My characters</button><button onclick="go('projects')">My projects</button></nav>
-</header>
+<header><div class="brand">🌈 Toon<span>Genius</span></div><nav><button class="secondary" onclick="document.querySelector('#creator').scrollIntoView({behavior:'smooth'})">Create a cartoon</button><button class="secondary" onclick="document.querySelector('#saved').scrollIntoView({behavior:'smooth'})">My projects</button></nav></header>
 <main>
-<section class="hero">
- <div><span class="pill">YOUR PERSONAL CARTOON STUDIO</span><h1>Big ideas.<br>Little cartoons.<br><span style="color:#754cff">Endless worlds.</span></h1>
- <p>Dream up original cartoons, build characters who return for every episode, and plan your very own animated series.</p>
- <button class="btn" onclick="go('creator')">✨ Start creating</button></div>
- <div class="hero-art">🎬🦊🚀</div>
+<section class="hero"><div class="badge">✨ YOUR CARTOON STUDIO</div><h1>Imagine it.<br><span>Create it. Animate it.</span></h1><p>Turn a simple idea into an original cartoon story, complete with characters, scenes, dialogue and narration.</p></section>
+<div class="grid" id="creator">
+<section class="card"><h2>🎬 Create your story</h2>
+<label for="idea">What should happen in your cartoon?</label><textarea id="idea" placeholder="Example: A curious little robot finds a secret garden on the moon and makes an unexpected friend."></textarea>
+<label>Choose an animation style</label><div class="styles">
+<button class="style active" data-style="Roblox-inspired 3D block-style" onclick="chooseStyle(this)"><b>🧱</b>Roblox-inspired 3D</button>
+<button class="style" data-style="Traditional 2D animation" onclick="chooseStyle(this)"><b>✏️</b>Traditional 2D</button>
+<button class="style" data-style="Colorful family-friendly 3D" onclick="chooseStyle(this)"><b>🪄</b>Colorful 3D</button>
+</div>
+<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div><label for="duration">Length</label><select id="duration"><option>1 minute</option><option selected>3 minutes</option><option>5 minutes</option><option>10 minutes</option><option>15 minutes</option></select></div><div><label for="audience">Audience</label><select id="audience"><option>Kids</option><option>Family</option><option>General audience</option><option>Learning / classroom</option></select></div></div>
+<label for="lesson">Learning goal (optional)</label><input id="lesson" placeholder="e.g. teamwork, kindness, counting, science">
+<label for="characters">Character names (optional)</label><input id="characters" placeholder="e.g. Pip the robot, Luna the fox">
+<button class="wide" id="generate" onclick="generateStory()">✨ Generate my cartoon story</button><div class="status" id="status" aria-live="polite"></div>
+<div class="notice">This version generates the story, characters, scenes and dialogue with AI. It does not yet render finished animated video or voice audio.</div>
 </section>
-<section class="section">
- <div class="section-head"><h2>Pick your animation style</h2><span class="muted">Choose a look for your next creation</span></div>
- <div class="cards" id="styleCards">
-  <button class="style-card selected" data-style="Roblox-inspired 3D" onclick="chooseStyle(this)"><div class="emoji">🎮</div><h3>Block-style 3D</h3><p>Playful, colorful 3D worlds with blocky game-inspired characters.</p></button>
-  <button class="style-card" data-style="Traditional 2D" onclick="chooseStyle(this)"><div class="emoji">🖍️</div><h3>Classic 2D</h3><p>Expressive hand-drawn cartoon looks and storybook worlds.</p></button>
-  <button class="style-card" data-style="Colorful 3D" onclick="chooseStyle(this)"><div class="emoji">🌈</div><h3>Colorful 3D</h3><p>Bright, soft, family-friendly 3D characters and environments.</p></button>
- </div>
-</section>
-<section class="section panel" id="creator">
- <div class="section-head"><div><h2>✨ Create a cartoon</h2><div class="muted">Start with an idea. We'll save your project on this device.</div></div></div>
- <form id="projectForm">
-  <label for="title">Cartoon or series name</label><input id="title" required maxlength="70" placeholder="Example: The Super School Squad">
-  <label for="idea">What's your cartoon about?</label><textarea id="idea" required maxlength="1500" placeholder="Example: Three friends solve a mystery at a magical school and learn how teamwork helps them..."></textarea>
-  <div class="row">
-   <div><label for="duration">Length</label><select id="duration"><option>30–60 second Short</option><option>1–3 minutes</option><option>5 minutes</option><option>10 minutes</option><option>15 minutes</option><option>Mini-series episode</option></select></div>
-   <div><label for="audience">Intended audience</label><select id="audience"><option>Kids and families</option><option>Preschool</option><option>Elementary age</option><option>All ages</option><option>General audience</option></select></div>
-  </div>
-  <label for="lesson">Optional learning goal</label><input id="lesson" placeholder="Kindness, science, teamwork, creativity...">
-  <label for="cast">Use saved characters</label><select id="cast"><option value="">No saved characters selected</option></select>
-  <div class="notice">✨ This starter version saves your ideas and characters in this browser. AI story, animation, voice, and video rendering will be connected in a later build. No cartoon video is generated yet.</div>
-  <p style="margin-top:18px"><button class="btn pink" type="submit">💾 Save my cartoon idea</button></p>
- </form>
-</section>
-<section class="section panel" id="characters">
- <div class="section-head"><div><h2>🧸 Character Studio</h2><div class="muted">Create characters and bring them back in future episodes.</div></div><button class="btn secondary" onclick="document.getElementById('characterForm').classList.toggle('hidden')">＋ New character</button></div>
- <form id="characterForm" class="hidden">
-  <div class="row"><div><label for="charName">Character name</label><input id="charName" required maxlength="40" placeholder="Milo"></div><div><label for="charEmoji">Choose an avatar</label><select id="charEmoji"><option>🦊</option><option>🐻</option><option>🐼</option><option>🐸</option><option>🐱</option><option>🐶</option><option>🐉</option><option>🤖</option><option>🦄</option><option>👾</option><option>🐰</option><option>🦖</option></select></div></div>
-  <label for="charPersonality">Personality and appearance</label><textarea id="charPersonality" required maxlength="500" placeholder="Curious, brave, wears a green backpack, loves solving puzzles..."></textarea>
-  <div class="row"><div><label for="charVoice">Voice style (description)</label><input id="charVoice" placeholder="Cheerful and energetic"></div><div><label for="charRole">Role</label><select id="charRole"><option>Hero</option><option>Friend</option><option>Mentor</option><option>Funny sidekick</option><option>Villain</option><option>Other</option></select></div></div>
-  <p><button class="btn" type="submit">Save character</button></p>
- </form>
- <div id="characterList" class="character-grid"><div class="empty">Your character universe starts here! Create your first character.</div></div>
-</section>
-<section class="section panel" id="projects">
- <div class="section-head"><div><h2>📚 My projects</h2><div class="muted">Your saved cartoon ideas on this device.</div></div></div>
- <div id="projectList"><div class="empty">No saved ideas yet. Create your first cartoon above!</div></div>
-</section>
-<footer>🌟 ToonGenius · A playful place for big imaginations.<br>Saved characters and ideas stay in this browser on this device.</footer>
+<section class="card"><h2>🧩 Character studio</h2><p class="small">Create recurring characters and reuse their details in new stories. Characters are saved in this browser on this device.</p>
+<label for="charName">Character name</label><input id="charName" placeholder="e.g. Milo">
+<label for="charDetails">Appearance and personality</label><textarea id="charDetails" style="min-height:75px" placeholder="A brave purple dragon who is shy but loves helping others."></textarea>
+<button class="wide" onclick="saveCharacter()">＋ Save character</button><div id="charactersSaved" class="saved-list" style="margin-top:13px"></div>
+</section></div>
+<section class="card result" id="result"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2 id="storyTitle">Your cartoon</h2><button class="secondary" onclick="saveProject()">Save project</button></div><p id="storySummary"></p><div id="storyContent"></div></section>
+<section class="card" id="saved" style="margin-top:18px"><h2>📚 My saved projects</h2><div id="savedProjects" class="saved-list"><p class="small">Your saved projects will appear here.</p></div></section>
+<p class="footer">ToonGenius • Original stories start with imagination 🌟</p>
 </main>
 <script>
-const KEY='toongenius_v1';
-let data=JSON.parse(localStorage.getItem(KEY)||'{"characters":[],"projects":[],"style":"Roblox-inspired 3D"}');
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render();}
-function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});}
-function chooseStyle(el){document.querySelectorAll('.style-card').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');data.style=el.dataset.style;localStorage.setItem(KEY,JSON.stringify(data));}
-document.querySelectorAll('.style-card').forEach(el=>{if(el.dataset.style===data.style)el.classList.add('selected');else el.classList.remove('selected')});
-document.getElementById('characterForm').addEventListener('submit',e=>{e.preventDefault();data.characters.push({id:Date.now(),name:charName.value.trim(),emoji:charEmoji.value,personality:charPersonality.value.trim(),voice:charVoice.value.trim(),role:charRole.value});e.target.reset();e.target.classList.add('hidden');save();});
-document.getElementById('projectForm').addEventListener('submit',e=>{e.preventDefault();let chosen=[...cast.selectedOptions].map(o=>o.value).filter(Boolean);data.projects.unshift({id:Date.now(),title:title.value.trim(),idea:idea.value.trim(),duration:duration.value,audience:audience.value,lesson:lesson.value.trim(),style:data.style,characters:chosen,date:new Date().toLocaleDateString()});e.target.reset();save();go('projects');});
-function render(){
- const cl=document.getElementById('characterList'),sel=document.getElementById('cast'),pl=document.getElementById('projectList');
- cl.innerHTML=data.characters.length?data.characters.map(c=>`<article class="character"><button class="delete" onclick="removeChar(${c.id})" aria-label="Delete character">✕</button><div class="avatar">${esc(c.emoji)}</div><h3>${esc(c.name)}</h3><p><b>${esc(c.role)}</b> · ${esc(c.personality)}</p>${c.voice?`<p>Voice: ${esc(c.voice)}</p>`:''}</article>`).join(''):'<div class="empty">Your character universe starts here! Create your first character.</div>';
- sel.innerHTML='<option value="">No saved characters selected</option>'+data.characters.map(c=>`<option value="${c.id}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('');
- pl.innerHTML=data.projects.length?data.projects.map(p=>`<article class="project"><div><b>${esc(p.title)}</b><small>${esc(p.style)} · ${esc(p.duration)} · ${esc(p.date)}</small><small>${esc(p.idea)}</small></div><button class="delete" onclick="removeProject(${p.id})">Delete</button></article>`).join(''):'<div class="empty">No saved ideas yet. Create your first cartoon above!</div>';
-}
-function removeChar(id){if(confirm('Delete this character?')){data.characters=data.characters.filter(c=>c.id!==id);save();}}
-function removeProject(id){if(confirm('Delete this saved idea?')){data.projects=data.projects.filter(p=>p.id!==id);save();}}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-render();
-</script>
-</body></html>
+let selectedStyle='Roblox-inspired 3D block-style', currentStory=null;
+const get=(id)=>document.getElementById(id);
+function chooseStyle(btn){document.querySelectorAll('.style').forEach(x=>x.classList.remove('active'));btn.classList.add('active');selectedStyle=btn.dataset.style}
+function readStore(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}}
+function writeStore(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function renderCharacters(){let list=readStore('tg_characters');get('charactersSaved').innerHTML=list.length?list.map((c,i)=>`<div class="saved-item"><b>${esc(c.name)}</b><p class="small">${esc(c.details)}</p><button class="secondary" onclick="useCharacter(${i})">Use in story</button> <button class="secondary" onclick="deleteCharacter(${i})">Delete</button></div>`).join(''):'<p class="small">No characters saved yet.</p>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveCharacter(){let name=get('charName').value.trim(),details=get('charDetails').value.trim();if(!name||!details){alert('Add a name and character description first.');return}let a=readStore('tg_characters');a.push({name,details});writeStore('tg_characters',a);get('charName').value='';get('charDetails').value='';renderCharacters()}
+function useCharacter(i){let c=readStore('tg_characters')[i];get('characters').value+=(get('characters').value?', ':'')+c.name+' — '+c.details}
+function deleteCharacter(i){let a=readStore('tg_characters');a.splice(i,1);writeStore('tg_characters',a);renderCharacters()}
+async function generateStory(){let idea=get('idea').value.trim();if(!idea){get('status').textContent='Please describe your cartoon idea first.';return}let btn=get('generate');btn.disabled=true;get('status').textContent='✨ Dreaming up your story… this can take a little while.';get('result').style.display='none';
+try{let res=await fetch('/.netlify/functions/generate-story',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idea,style:selectedStyle,duration:get('duration').value,audience:get('audience').value,learningGoal:get('lesson').value,characters:get('characters').value})});let data=await res.json();if(!res.ok)throw new Error(data.error||'The story could not be generated.');currentStory=data.story;showStory(currentStory);get('status').textContent='🎉 Your story is ready!'}catch(e){get('status').textContent='⚠️ '+e.message}finally{btn.disabled=false}}
+function showStory(s){get('result').style.display='block';get('storyTitle').textContent=s.title||'Your cartoon story';get('storySummary').textContent=s.summary||'';let html='';(s.characters||[]).forEach(c=>html+=`<div class="scene"><span class="pill">CHARACTER</span><h3>${esc(c.name)}</h3><p>${esc(c.description)}</p></div>`);(s.scenes||[]).forEach((sc,i)=>{html+=`<div class="scene"><span class="pill">SCENE ${i+1} · ${esc(sc.duration||'')}</span><h3>${esc(sc.title)}</h3><p><b>Visual:</b> ${esc(sc.visual)}</p><p><b>Action:</b> ${esc(sc.action)}</p><p><b>Dialogue / narration:</b><br>${esc(sc.dialogue)}</p><p><b>Sound:</b> ${esc(sc.sound)}</p></div>`});html+=`<div class="scene"><h3>🌟 Ending / takeaway</h3><p>${esc(s.ending||'')}</p></div>`;get('storyContent').innerHTML=html;get('result').scrollIntoView({behavior:'smooth',block:'start'})}
+function saveProject(){if(!currentStory)return;let a=readStore('tg_projects');a.unshift({story:currentStory,date:new Date().toLocaleString()});writeStore('tg_projects',a);renderProjects()}
+function renderProjects(){let a=readStore('tg_projects');get('savedProjects').innerHTML=a.length?a.map((p,i)=>`<div class="saved-item"><b>${esc(p.story.title)}</b><p class="small">${esc(p.date)}</p><button class="secondary" onclick="openProject(${i})">Open</button> <button class="secondary" onclick="deleteProject(${i})">Delete</button></div>`).join(''):'<p class="small">Your saved projects will appear here.</p>'}
+function openProject(i){currentStory=readStore('tg_projects')[i].story;showStory(currentStory)}
+function deleteProject(i){let a=readStore('tg_projects');a.splice(i,1);writeStore('tg_projects',a);renderProjects()}
+renderCharacters();renderProjects();
+</script></body></html>
