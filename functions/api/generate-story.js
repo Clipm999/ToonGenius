@@ -8,138 +8,239 @@ export async function onRequestPost({ request, env }) {
       }
     });
 
-  if (!env.GEMINI_API_KEY) {
-    return json({ error: "Gemini API key is missing." }, 500);
-  }
-
-  let input;
-
   try {
-    input = await request.json();
-  } catch {
-    return json({ error: "Invalid request." }, 400);
-  }
+    const body = await request.json();
 
-  const idea = String(input.idea || "").trim().slice(0, 2000);
+    const {
+      idea,
+      style = "Colorful family-friendly 3D",
+      duration = "3 minutes",
+      audience = "Kids",
+      learningGoal = "",
+      characters = []
+    } = body;
 
-  if (!idea) {
-    return json({ error: "Please enter a cartoon idea." }, 400);
-  }
+    if (!idea || !idea.trim()) {
+      return json({ error: "Please enter a story idea." }, 400);
+    }
 
-  const prompt = `
-Create an original, exciting, age-appropriate cartoon episode.
+    if (!env.OPENROUTER_API_KEY && !env.GEMINI_API_KEY) {
+      return json({ error: "No AI API keys are configured." }, 500);
+    }
 
-Return ONLY valid JSON:
+    const prompt = `
+Create an original, entertaining, age-appropriate cartoon episode.
+
+STORY IDEA:
+${idea}
+
+ANIMATION STYLE:
+${style}
+
+EPISODE DURATION:
+${duration}
+
+TARGET AUDIENCE:
+${audience}
+
+LEARNING GOAL:
+${learningGoal || "Include a positive lesson naturally."}
+
+CHARACTERS:
+${JSON.stringify(characters)}
+
+REQUIREMENTS:
+- Create an original cartoon story.
+- Make it fun, imaginative, and appropriate for children.
+- Include interesting dialogue and visual action.
+- Give every character a distinct personality.
+- Create exactly 5 scenes.
+- Make the story feel like a complete episode.
+- Include a meaningful ending.
+- Return valid JSON only. Do not use markdown.
+
+Return this exact JSON structure:
+
 {
-  "title": "Story title",
-  "summary": "Short exciting summary",
+  "title": "Episode title",
+  "summary": "Short episode summary",
   "characters": [
     {
-      "name": "Name",
-      "description": "Appearance and personality"
+      "name": "Character name",
+      "description": "Detailed visual description and personality"
     }
   ],
   "scenes": [
     {
+      "sceneNumber": 1,
       "title": "Scene title",
-      "duration": "Approximate duration",
-      "visual": "What viewers see",
-      "action": "What happens",
-      "dialogue": "Character dialogue",
-      "sound": "Music and sound effects"
+      "description": "What happens visually in the scene",
+      "dialogue": [
+        {
+          "character": "Character name",
+          "line": "Spoken dialogue"
+        }
+      ],
+      "imagePrompt": "Detailed visual prompt for creating this cartoon scene"
     }
   ],
-  "ending": "How the story ends and its positive lesson"
+  "ending": "How the episode ends"
 }
-
-Create exactly 5 entertaining scenes.
-Include a beginning, middle and exciting ending.
-Keep characters consistent.
-Make dialogue fun and age-appropriate.
-Never copy existing copyrighted characters.
-
-Story idea: ${idea}
-Animation style: ${input.style || "Colorful family-friendly 3D"}
-Duration: ${input.duration || "3 minutes"}
-Audience: ${input.audience || "Kids"}
-Learning goal: ${input.learningGoal || "None"}
-Characters: ${input.characters || "Invent original characters"}
 `;
 
-  const body = {
-    contents: [{
-      role: "user",
-      parts: [{ text: prompt }]
-    }],
-    generationConfig: {
-      responseMimeType: "application/json",
-      temperature: 0.7,
-      maxOutputTokens: 3000,
-      thinkingConfig: {
-        thinkingLevel: "low"
+    function parseStory(content) {
+      const cleaned = content
+        .replace(/```json/gi, "")
+        .replace(/```/g, "")
+        .trim();
+
+      const story = JSON.parse(cleaned);
+
+      if (
+        !story.title ||
+        !Array.isArray(story.characters) ||
+        !Array.isArray(story.scenes) ||
+        story.scenes.length !== 5
+      ) {
+        throw new Error("The AI returned an incomplete story.");
+      }
+
+      return story;
+    }
+
+    async function generateWithOpenRouter() {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 25000);
+
+      try {
+        const response = await fetch(
+          "https://openrouter.ai/api/v1/chat/completions",
+          {
+            method: "POST",
+            signal: controller.signal,
+            headers: {
+              "Authorization": `Bearer ${env.OPENROUTER_API_KEY}`,
+              "Content-Type": "application/json",
+              "X-OpenRouter-Title": "ToonGenius"
+            },
+            body: JSON.stringify({
+              model: "openrouter/free",
+              messages: [
+                {
+                  role: "system",
+                  content: "You are a professional children's cartoon writer. Always return valid JSON."
+                },
+                {
+                  role: "user",
+                  content: prompt
+                }
+              ],
+              response_format: { type: "json_object" },
+              temperature: 0.7,
+              max_tokens: 3000
+            })
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`OpenRouter returned HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+        const content = result.choices?.[0]?.message?.content;
+
+        if (!content) {
+          throw new Error("OpenRouter returned an empty response.");
+        }
+
+        return parseStory(content);
+      } finally {
+        clearTimeout(timeout);
       }
     }
-  };
 
-  async function generate() {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
+    async function generateWithGemini() {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 25000);
 
-    try {
-      return await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-        {
-          method: "POST",
-          signal: controller.signal,
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": env.GEMINI_API_KEY
-          },
-          body: JSON.stringify(body)
+      try {
+        const response = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+          {
+            method: "POST",
+            signal: controller.signal,
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": env.GEMINI_API_KEY
+            },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.7,
+                maxOutputTokens: 3000,
+                responseMimeType: "application/json"
+              }
+            })
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Gemini returned HTTP ${response.status}`);
         }
-      );
-    } finally {
-      clearTimeout(timer);
-    }
-  }
 
-  try {
-    let response = await generate();
+        const result = await response.json();
+        const content =
+          result.candidates?.[0]?.content?.parts?.[0]?.text;
 
-    if (response.status === 503) {
-      await new Promise(resolve =>
-        setTimeout(resolve, 700 + Math.random() * 500)
-      );
+        if (!content) {
+          throw new Error("Gemini returned an empty response.");
+        }
 
-      response = await generate();
+        return parseStory(content);
+      } finally {
+        clearTimeout(timeout);
+      }
     }
 
-    const result = await response.json();
+    // Try OpenRouter first.
+    if (env.OPENROUTER_API_KEY) {
+      try {
+        const story = await generateWithOpenRouter();
 
-    if (!response.ok) {
-      return json({
-        error: result?.error?.message ||
-          "The AI service is temporarily unavailable."
-      }, 502);
+        return json({
+          success: true,
+          provider: "OpenRouter",
+          story
+        });
+      } catch (error) {
+        console.error("OpenRouter failed:", error.message);
+      }
     }
 
-    const text = result?.candidates?.[0]?.content?.parts
-      ?.map(part => part.text || "")
-      .join("") || "";
+    // Try Gemini as a fallback.
+    if (env.GEMINI_API_KEY) {
+      try {
+        const story = await generateWithGemini();
 
-    if (!text) {
-      return json({ error: "The AI returned an empty story." }, 502);
+        return json({
+          success: true,
+          provider: "Gemini",
+          story
+        });
+      } catch (error) {
+        console.error("Gemini failed:", error.message);
+      }
     }
 
-    const story = JSON.parse(text);
-
-    return json({ story });
+    return json({
+      error: "AI generation failed. Please try again shortly."
+    }, 503);
 
   } catch (error) {
+    console.error("ToonGenius error:", error);
+
     return json({
-      error: error.name === "AbortError"
-        ? "Story generation timed out. Please try again."
-        : "The AI could not complete your story. Please try again."
-    }, 502);
+      error: error.message || "Something went wrong."
+    }, 500);
   }
 }
