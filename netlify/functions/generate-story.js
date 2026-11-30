@@ -1,184 +1,241 @@
-exports.handler = async (event) => {
-  const headers = {
-    "Content-Type": "application/json",
-    "Cache-Control": "no-store"
-  };
-
-  if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      headers,
-      body: JSON.stringify({ error: "Please use POST." })
-    };
-  }
-
-  const apiKey = process.env.GEMINI_API_KEY;
-
-  if (!apiKey) {
-    return {
-      statusCode: 500,
-      headers,
-      body: JSON.stringify({
-        error: "Gemini API key is missing. Check Netlify environment settings."
-      })
-    };
-  }
-
-  let input;
+export async function onRequestPost({ request, env }) {
+  const json = (data, status = 200) =>
+    new Response(JSON.stringify(data), {
+      status,
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store"
+      }
+    });
 
   try {
-    input = JSON.parse(event.body || "{}");
-  } catch {
-    return {
-      statusCode: 400,
-      headers,
-      body: JSON.stringify({ error: "Invalid request." })
-    };
-  }
+    const body = await request.json();
 
-  const idea = String(input.idea || "").trim().slice(0, 2000);
+    const {
+      idea,
+      style = "Colorful family-friendly 3D",
+      duration = "3 minutes",
+      audience = "Kids",
+      learningGoal = "",
+      characters = []
+    } = body;
 
-  if (!idea) {
-    return {
-      statusCode: 400,
-      headers,
-      body: JSON.stringify({ error: "Please enter a cartoon idea." })
-    };
-  }
+    if (!idea || !idea.trim()) {
+      return json({ error: "Please enter a story idea." }, 400);
+    }
 
-  const prompt = `
-Create an original, exciting, age-appropriate cartoon episode.
+    if (!env.OPENROUTER_API_KEY && !env.GEMINI_API_KEY) {
+      return json({
+        error: "No AI API keys are configured."
+      }, 500);
+    }
 
-Return ONLY valid JSON in this format:
+    const prompt = `
+Create an original, entertaining, age-appropriate cartoon episode.
+
+STORY IDEA:
+${idea}
+
+ANIMATION STYLE:
+${style}
+
+EPISODE DURATION:
+${duration}
+
+TARGET AUDIENCE:
+${audience}
+
+LEARNING GOAL:
+${learningGoal || "Include a positive lesson naturally."}
+
+CHARACTERS:
+${JSON.stringify(characters)}
+
+REQUIREMENTS:
+- Create an original cartoon story.
+- Make it fun, imaginative, and appropriate for children.
+- Include interesting dialogue and visual action.
+- Give every character a distinct personality.
+- Create exactly 5 scenes.
+- Make the story feel like a complete episode.
+- Include a meaningful ending.
+- Return valid JSON only. Do not use markdown.
+
+Return this exact JSON structure:
+
 {
-  "title": "Story title",
-  "summary": "Short exciting summary",
+  "title": "Episode title",
+  "summary": "Short episode summary",
   "characters": [
     {
-      "name": "Name",
-      "description": "Appearance and personality"
+      "name": "Character name",
+      "description": "Detailed visual description and personality"
     }
   ],
   "scenes": [
     {
+      "sceneNumber": 1,
       "title": "Scene title",
-      "duration": "Approximate duration",
-      "visual": "What viewers see",
-      "action": "What happens",
-      "dialogue": "Character dialogue",
-      "sound": "Music and sound effects"
+      "description": "What happens visually in the scene",
+      "dialogue": [
+        {
+          "character": "Character name",
+          "line": "Spoken dialogue"
+        }
+      ],
+      "imagePrompt": "Detailed visual prompt for creating this cartoon scene"
     }
   ],
-  "ending": "How the story ends and its positive lesson"
+  "ending": "How the episode ends"
 }
-
-Create exactly 5 entertaining scenes.
-Include a beginning, middle and exciting ending.
-Keep characters consistent.
-Make dialogue fun and age-appropriate.
-Never copy existing copyrighted characters.
-
-Story idea: ${idea}
-Animation style: ${input.style || "Colorful family-friendly 3D"}
-Duration: ${input.duration || "3 minutes"}
-Audience: ${input.audience || "Kids"}
-Learning goal: ${input.learningGoal || "None"}
-Characters: ${input.characters || "Invent original characters"}
 `;
 
-  const requestBody = {
-    contents: [{
-      role: "user",
-      parts: [{ text: prompt }]
-    }],
-    generationConfig: {
-      responseMimeType: "application/json",
-      temperature: 0.7,
-      maxOutputTokens: 2200,
-      thinkingConfig: {
-        thinkingLevel: "low"
-      }
-    }
-  };
-
-  async function generateStory() {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
-
-    try {
-      return await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=" +
-          encodeURIComponent(apiKey),
+    async function generateWithOpenRouter() {
+      const response = await fetch(
+        "https://openrouter.ai/api/v1/chat/completions",
         {
           method: "POST",
-          signal: controller.signal,
           headers: {
-            "Content-Type": "application/json"
+            "Authorization": `Bearer ${env.OPENROUTER_API_KEY}`,
+            "Content-Type": "application/json",
+            "X-OpenRouter-Title": "ToonGenius"
           },
-          body: JSON.stringify(requestBody)
+          body: JSON.stringify({
+            model: "openrouter/free",
+            messages: [
+              {
+                role: "system",
+                content: "You are a professional children's cartoon writer. Always return valid JSON."
+              },
+              {
+                role: "user",
+                content: prompt
+              }
+            ],
+            response_format: {
+              type: "json_object"
+            },
+            temperature: 0.7,
+            max_tokens: 4000
+          })
         }
       );
-    } finally {
-      clearTimeout(timeout);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`OpenRouter error: ${response.status} ${errorText}`);
+      }
+
+      const result = await response.json();
+      const content = result.choices?.[0]?.message?.content;
+
+      if (!content) {
+        throw new Error("OpenRouter returned an empty response.");
+      }
+
+      return parseStory(content);
     }
-  }
 
-  try {
-    let response = await generateStory();
-
-    if (response.status === 503) {
-      await new Promise(resolve =>
-        setTimeout(resolve, 700 + Math.random() * 500)
+    async function generateWithGemini() {
+      const response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": env.GEMINI_API_KEY
+          },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  {
+                    text: prompt
+                  }
+                ]
+              },
+            ],
+            generationConfig: {
+              temperature: 0.7,
+              maxOutputTokens: 4000,
+              responseMimeType: "application/json"
+            }
+          })
+        }
       );
 
-      response = await generateStory();
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Gemini error: ${response.status} ${errorText}`);
+      }
+
+      const result = await response.json();
+      const content =
+        result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+      if (!content) {
+        throw new Error("Gemini returned an empty response.");
+      }
+
+      return parseStory(content);
     }
 
-    const result = await response.json();
+    function parseStory(content) {
+      const cleaned = content
+        .replace(/```json/gi, "")
+        .replace(/```/g, "")
+        .trim();
 
-    if (!response.ok) {
-      return {
-        statusCode: 502,
-        headers,
-        body: JSON.stringify({
-          error: result?.error?.message ||
-            "The AI service is temporarily unavailable. Please try again."
-        })
-      };
+      const story = JSON.parse(cleaned);
+
+      if (
+        !story.title ||
+        !Array.isArray(story.characters) ||
+        !Array.isArray(story.scenes) ||
+        story.scenes.length !== 5
+      ) {
+        throw new Error("The AI returned an incomplete story.");
+      }
+
+      return story;
     }
 
-    const generatedText =
-      result?.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || "")
-        .join("") || "";
-
-    if (!generatedText) {
-      return {
-        statusCode: 502,
-        headers,
-        body: JSON.stringify({
-          error: "The AI returned an empty story. Please try again."
-        })
-      };
+    // Try OpenRouter first.
+    if (env.OPENROUTER_API_KEY) {
+      try {
+        const story = await generateWithOpenRouter();
+        return json({
+          success: true,
+          provider: "OpenRouter",
+          story
+        });
+      } catch (error) {
+        console.error("OpenRouter failed:", error.message);
+      }
     }
 
-    const story = JSON.parse(generatedText);
+    // Use Gemini as a fallback.
+    if (env.GEMINI_API_KEY) {
+      try {
+        const story = await generateWithGemini();
+        return json({
+          success: true,
+          provider: "Gemini",
+          story
+        });
+      } catch (error) {
+        console.error("Gemini failed:", error.message);
+      }
+    }
 
-    return {
-      statusCode: 200,
-      headers,
-      body: JSON.stringify({ story })
-    };
+    return json({
+      error: "Both AI providers failed. Please try again later."
+    }, 503);
 
   } catch (error) {
-    return {
-      statusCode: 502,
-      headers,
-      body: JSON.stringify({
-        error: error.name === "AbortError"
-          ? "Story generation timed out. Please try again."
-          : "The AI could not complete your story. Please try again."
-      })
-    };
+    console.error("ToonGenius error:", error);
+    return json({
+      error: error.message || "Something went wrong generating your story."
+    }, 500);
   }
-};
+}
